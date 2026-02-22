@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+
+# Uploaded files (ephemeral on Render free tier)
+uploads/
+
+# Admin data (do not commit to repo)
+data/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+*.log

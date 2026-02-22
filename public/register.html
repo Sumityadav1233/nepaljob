@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register – NepalJob</title>
+    <meta name="description" content="Register on NepalJob to start your job application." />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+
+    <!-- ==================== HEADER ==================== -->
+    <header>
+        <div class="nav-inner">
+            <a href="index.html" class="logo">Nepal<span>Job</span></a>
+            <a href="index.html" class="btn btn-outline">← Back to Home</a>
+        </div>
+    </header>
+
+    <!-- ==================== REGISTER FORM ==================== -->
+    <main class="form-wrapper">
+
+        <!-- Step indicator -->
+        <div class="steps">
+            <div class="step-dot active" title="Personal Info">1</div>
+            <div class="step-line"></div>
+            <div class="step-dot" title="Documents">2</div>
+            <div class="step-line"></div>
+            <div class="step-dot" title="Done">✓</div>
+        </div>
+
+        <div class="form-card">
+            <h2>Personal Information</h2>
+            <p class="form-desc">Fill in your details to create your applicant profile. Fields marked <span
+                    style="color:var(--orange);">*</span> are required.</p>
+
+            <form id="registerForm" novalidate>
+
+                <!-- Name Row -->
+                <div class="form-group form-row">
+                    <div>
+                        <label for="firstName">First Name <span class="req">*</span></label>
+                        <input type="text" id="firstName" name="firstName" placeholder="Ram"
+                            autocomplete="given-name" />
+                        <p class="error-msg" id="firstNameErr">Please enter your first name.</p>
+                    </div>
+                    <div>
+                        <label for="middleName">Middle Name</label>
+                        <input type="text" id="middleName" name="middleName" placeholder="Bahadur"
+                            autocomplete="additional-name" />
+                    </div>
+                </div>
+
+                <!-- Last Name -->
+                <div class="form-group">
+                    <label for="lastName">Last Name <span class="req">*</span></label>
+                    <input type="text" id="lastName" name="lastName" placeholder="Shrestha"
+                        autocomplete="family-name" />
+                    <p class="error-msg" id="lastNameErr">Please enter your last name.</p>
+                </div>
+
+                <!-- Email -->
+                <div class="form-group">
+                    <label for="email">Email Address <span class="req">*</span></label>
+                    <input type="email" id="email" name="email" placeholder="ram@example.com" autocomplete="email" />
+                    <p class="error-msg" id="emailErr">Please enter a valid email address.</p>
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+                    <label for="password">Password <span class="req">*</span></label>
+                    <input type="password" id="password" name="password" placeholder="Minimum 8 characters"
+                        autocomplete="new-password" />
+                    <p class="error-msg" id="passwordErr">Password must be at least 8 characters.</p>
+                </div>
+
+                <!-- Phone -->
+                <div class="form-group">
+                    <label for="phone">Phone Number <span class="req">*</span></label>
+                    <input type="tel" id="phone" name="phone" placeholder="+977 98XXXXXXXX" autocomplete="tel" />
+                    <p class="error-msg" id="phoneErr">Please enter a valid phone number (10 digits).</p>
+                </div>
+
+                <!-- General error -->
+                <p class="error-msg" id="generalErr" style="margin-bottom:12px;"></p>
+
+                <button type="submit" class="btn btn-primary btn-full" id="nextBtn">
+                    Next →
+                </button>
+
+            </form>
+        </div>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-logo">Nepal<span>Job</span></div>
+            <nav class="footer-links">
+                <a href="index.html#about">About Us</a>
+                <a href="index.html#contact">Contact</a>
+            </nav>
+            <p class="footer-copy">&copy; 2026 NepalJob. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        const form = document.getElementById('registerForm');
+
+        function showError(inputId, errId, show) {
+            const input = document.getElementById(inputId);
+            const err = document.getElementById(errId);
+            if (show) {
+                input.classList.add('error');
+                err.style.display = 'block';
+            } else {
+                input.classList.remove('error');
+                err.style.display = 'none';
+            }
+        }
+
+        function validateEmail(v) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+        }
+
+        function validatePhone(v) {
+            return /^[\+]?[\d\s\-]{10,15}$/.test(v.trim());
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            let valid = true;
+
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const phone = document.getElementById('phone').value.trim();
+
+            if (!firstName) { showError('firstName', 'firstNameErr', true); valid = false; } else showError('firstName', 'firstNameErr', false);
+            if (!lastName) { showError('lastName', 'lastNameErr', true); valid = false; } else showError('lastName', 'lastNameErr', false);
+            if (!validateEmail(email)) { showError('email', 'emailErr', true); valid = false; } else showError('email', 'emailErr', false);
+            if (password.length < 8) { showError('password', 'passwordErr', true); valid = false; } else showError('password', 'passwordErr', false);
+            if (!validatePhone(phone)) { showError('phone', 'phoneErr', true); valid = false; } else showError('phone', 'phoneErr', false);
+
+            if (!valid) return;
+
+            const btn = document.getElementById('nextBtn');
+            btn.disabled = true;
+            btn.textContent = 'Saving…';
+
+            const generalErr = document.getElementById('generalErr');
+            generalErr.style.display = 'none';
+
+            try {
+                const res = await fetch('/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        firstName,
+                        middleName: document.getElementById('middleName').value.trim(),
+                        lastName,
+                        email,
+                        password,
+                        phone
+                    })
+                });
+
+                const data = await res.json();
+                if (data.success) {
+                    window.location.href = data.redirect;
+                } else {
+                    generalErr.textContent = data.message || 'Something went wrong. Please try again.';
+                    generalErr.style.display = 'block';
+                    btn.disabled = false;
+                    btn.textContent = 'Next →';
+                }
+            } catch (err) {
+                generalErr.textContent = 'Network error. Please check your connection.';
+                generalErr.style.display = 'block';
+                btn.disabled = false;
+                btn.textContent = 'Next →';
+            }
+        });
+    </script>
+</body>
+
+</html>

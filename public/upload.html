@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Upload Documents – NepalJob</title>
+    <meta name="description" content="Upload your identity documents to complete your NepalJob application." />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+
+    <!-- ==================== HEADER ==================== -->
+    <header>
+        <div class="nav-inner">
+            <a href="index.html" class="logo">Nepal<span>Job</span></a>
+            <a href="register.html" class="btn btn-outline">← Back</a>
+        </div>
+    </header>
+
+    <!-- ==================== UPLOAD FORM ==================== -->
+    <main class="form-wrapper">
+
+        <!-- Step indicator -->
+        <div class="steps">
+            <div class="step-dot done" title="Personal Info">✓</div>
+            <div class="step-line done"></div>
+            <div class="step-dot active" title="Documents">2</div>
+            <div class="step-line"></div>
+            <div class="step-dot" title="Done">✓</div>
+        </div>
+
+        <div class="form-card">
+            <h2>Upload Identity Document</h2>
+            <p class="form-desc">Select your document type and upload clear photos of both sides.</p>
+
+            <form id="uploadForm" novalidate enctype="multipart/form-data">
+
+                <!-- Document type dropdown -->
+                <div class="form-group">
+                    <label for="docType">Document Type <span class="req">*</span></label>
+                    <select id="docType" name="docType">
+                        <option value="">— Select Document Type —</option>
+                        <option value="citizenship">Citizenship</option>
+                        <option value="birth">Birth Certificate</option>
+                    </select>
+                    <p class="error-msg" id="docTypeErr">Please select a document type.</p>
+                </div>
+
+                <!-- ---- Citizenship fields ---- -->
+                <div class="doc-fields" id="citizenshipFields">
+                    <div class="upload-section">
+                        <label class="upload-label">Front Citizenship Photo <span class="req">*</span></label>
+                        <div class="file-drop-zone" id="zone-cit-front">
+                            <input type="file" id="citFront" name="citFront" accept="image/*" />
+                            <div class="drop-icon">🪪</div>
+                            <p>Click or drag to upload <strong>front</strong> of citizenship</p>
+                            <p style="font-size:0.78rem;color:var(--gray-400);">JPG, PNG, WEBP • Max 5MB</p>
+                            <p class="file-name" id="citFrontName"></p>
+                        </div>
+                        <p class="error-msg" id="citFrontErr">Please upload the front photo.</p>
+                    </div>
+
+                    <div class="upload-section">
+                        <label class="upload-label">Back Citizenship Photo <span class="req">*</span></label>
+                        <div class="file-drop-zone" id="zone-cit-back">
+                            <input type="file" id="citBack" name="citBack" accept="image/*" />
+                            <div class="drop-icon">🔄</div>
+                            <p>Click or drag to upload <strong>back</strong> of citizenship</p>
+                            <p style="font-size:0.78rem;color:var(--gray-400);">JPG, PNG, WEBP • Max 5MB</p>
+                            <p class="file-name" id="citBackName"></p>
+                        </div>
+                        <p class="error-msg" id="citBackErr">Please upload the back photo.</p>
+                    </div>
+                </div>
+
+                <!-- ---- Birth Certificate fields ---- -->
+                <div class="doc-fields" id="birthFields">
+                    <div class="upload-section">
+                        <label class="upload-label">Front Birth Certificate Photo <span class="req">*</span></label>
+                        <div class="file-drop-zone" id="zone-birth-front">
+                            <input type="file" id="birthFront" name="birthFront" accept="image/*" />
+                            <div class="drop-icon">📋</div>
+                            <p>Click or drag to upload <strong>front</strong> of birth certificate</p>
+                            <p style="font-size:0.78rem;color:var(--gray-400);">JPG, PNG, WEBP • Max 5MB</p>
+                            <p class="file-name" id="birthFrontName"></p>
+                        </div>
+                        <p class="error-msg" id="birthFrontErr">Please upload the front photo.</p>
+                    </div>
+
+                    <div class="upload-section">
+                        <label class="upload-label">Back Birth Certificate Photo <span class="req">*</span></label>
+                        <div class="file-drop-zone" id="zone-birth-back">
+                            <input type="file" id="birthBack" name="birthBack" accept="image/*" />
+                            <div class="drop-icon">🔄</div>
+                            <p>Click or drag to upload <strong>back</strong> of birth certificate</p>
+                            <p style="font-size:0.78rem;color:var(--gray-400);">JPG, PNG, WEBP • Max 5MB</p>
+                            <p class="file-name" id="birthBackName"></p>
+                        </div>
+                        <p class="error-msg" id="birthBackErr">Please upload the back photo.</p>
+                    </div>
+                </div>
+
+                <!-- General error -->
+                <p class="error-msg" id="generalErr" style="margin-bottom:12px;"></p>
+
+                <button type="submit" class="btn btn-primary btn-full" id="submitBtn">
+                    Submit Application →
+                </button>
+
+            </form>
+        </div>
+    </main>
+
+    <!-- ==================== SUCCESS POPUP ==================== -->
+    <div class="popup-overlay" id="successPopup" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+        <div class="popup-box">
+            <div class="popup-icon">✅</div>
+            <h3 id="popupTitle">Successfully Submitted!</h3>
+            <p>Your application and documents have been received. We'll be in touch soon.</p>
+        </div>
+    </div>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-logo">Nepal<span>Job</span></div>
+            <nav class="footer-links">
+                <a href="index.html#about">About Us</a>
+                <a href="index.html#contact">Contact</a>
+            </nav>
+            <p class="footer-copy">&copy; 2026 NepalJob. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // ---- Show/hide document fields based on dropdown ----
+        const docType = document.getElementById('docType');
+        const citizenshipDiv = document.getElementById('citizenshipFields');
+        const birthDiv = document.getElementById('birthFields');
+
+        docType.addEventListener('change', () => {
+            citizenshipDiv.classList.toggle('visible', docType.value === 'citizenship');
+            birthDiv.classList.toggle('visible', docType.value === 'birth');
+        });
+
+        // ---- File name display ----
+        function bindFileLabel(inputId, labelId) {
+            document.getElementById(inputId).addEventListener('change', function () {
+                const label = document.getElementById(labelId);
+                label.textContent = this.files[0] ? '📎 ' + this.files[0].name : '';
+            });
+        }
+        bindFileLabel('citFront', 'citFrontName');
+        bindFileLabel('citBack', 'citBackName');
+        bindFileLabel('birthFront', 'birthFrontName');
+        bindFileLabel('birthBack', 'birthBackName');
+
+        // ---- Validation helpers ----
+        function showErr(id, show) {
+            document.getElementById(id).style.display = show ? 'block' : 'none';
+        }
+        function markField(id, error) {
+            document.getElementById(id).classList.toggle('error', error);
+        }
+
+        // ---- Form submit ----
+        const form = document.getElementById('uploadForm');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            let valid = true;
+
+            const type = docType.value;
+
+            // Reset errors
+            ['docTypeErr', 'citFrontErr', 'citBackErr', 'birthFrontErr', 'birthBackErr', 'generalErr']
+                .forEach(id => showErr(id, false));
+            ['docType', 'citFront', 'citBack', 'birthFront', 'birthBack']
+                .forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('error'); });
+
+            if (!type) {
+                showErr('docTypeErr', true);
+                markField('docType', true);
+                valid = false;
+            }
+
+            let frontFile = null;
+            let backFile = null;
+
+            if (type === 'citizenship') {
+                frontFile = document.getElementById('citFront').files[0];
+                backFile = document.getElementById('citBack').files[0];
+                if (!frontFile) { showErr('citFrontErr', true); markField('citFront', true); valid = false; }
+                if (!backFile) { showErr('citBackErr', true); markField('citBack', true); valid = false; }
+            } else if (type === 'birth') {
+                frontFile = document.getElementById('birthFront').files[0];
+                backFile = document.getElementById('birthBack').files[0];
+                if (!frontFile) { showErr('birthFrontErr', true); markField('birthFront', true); valid = false; }
+                if (!backFile) { showErr('birthBackErr', true); markField('birthBack', true); valid = false; }
+            }
+
+            if (!valid) return;
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.textContent = 'Uploading…';
+
+            const formData = new FormData();
+            formData.append('docType', type);
+            formData.append('frontPhoto', frontFile);
+            formData.append('backPhoto', backFile);
+
+            const generalErr = document.getElementById('generalErr');
+
+            try {
+                const res = await fetch('/upload', { method: 'POST', body: formData });
+                const data = await res.json();
+
+                if (data.success) {
+                    // Show popup, then redirect after 2.5s
+                    document.getElementById('successPopup').classList.add('show');
+                    setTimeout(() => { window.location.href = '/index.html'; }, 2500);
+                } else {
+                    generalErr.textContent = data.message || 'Upload failed. Please try again.';
+                    generalErr.style.display = 'block';
+                    btn.disabled = false;
+                    btn.textContent = 'Submit Application →';
+                }
+            } catch (err) {
+                generalErr.textContent = 'Network error. Please check your connection.';
+                generalErr.style.display = 'block';
+                btn.disabled = false;
+                btn.textContent = 'Submit Application →';
+            }
+        });
+    </script>
+</body>
+
+</html>
